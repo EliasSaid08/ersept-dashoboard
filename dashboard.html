@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Reclamos y Audiencias - ERSEPT Admin</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="header">
+        <h1>ERSEPT - Administración de reclamos y audiencias</h1>
+        <div class="header-right">
+            <div class="user-info"></div>
+            <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="sidebar-item active" data-section="dashboard">
+            📊 Dashboard
+        </div>
+        <div class="sidebar-item" data-section="reclamos">
+            📋 Gestión de Reclamos
+        </div>
+        <div class="sidebar-item" data-section="audiencias">
+            🎤 Gestión de Audiencias
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div id="alert" class="alert"></div>
+        
+             <div id="dashboard" class="section active">
+                 <div class="stats-grid">
+                     <div class="stat-card">
+                         <h3>Total de Reclamos</h3>
+                         <div class="number" id="totalReclamos">0</div>
+                         <div class="change">+5 este mes</div>
+                     </div>
+                     <div class="stat-card">
+                         <h3>Pendientes</h3>
+                         <div class="number" id="pendientes">0</div>
+                         <div class="change">Por resolver</div>
+                     </div>
+                     <div class="stat-card">
+                         <h3>En Proceso</h3>
+                         <div class="number" id="enProceso">0</div>
+                         <div class="change">En seguimiento</div>
+                     </div>
+                     <div class="stat-card">
+                         <h3>Resueltos</h3>
+                         <div class="number" id="resueltos">0</div>
+                         <div class="change">+3 esta semana</div>
+                     </div>
+                     <div class="stat-card">
+                         <h3>Total Audiencias</h3>
+                         <div class="number" id="totalAudiencias">0</div>
+                         <div class="change">Solicitudes recibidas</div>
+                     </div>
+                     <div class="stat-card">
+                         <h3>Audiencias Pendientes</h3>
+                         <div class="number" id="audienciasPendientes">0</div>
+                         <div class="change">Por programar</div>
+                     </div>
+                 </div>
+             
+                 <div class="map-container">
+                     <h2>Mapa de Reclamos - Provincia de Tucumán</h2>
+                     <div id="map"></div>
+                     <div class="map-legend">
+                         <div class="legend-item">
+                             <div class="legend-color" style="background: #4CAF50;"></div>
+                             <span>Sin reclamos</span>
+                         </div>
+                         <div class="legend-item">
+                             <div class="legend-color" style="background: #FFEB3B;"></div>
+                             <span>Baja densidad</span>
+                         </div>
+                         <div class="legend-item">
+                             <div class="legend-color" style="background: #FF9800;"></div>
+                             <span>Media densidad</span>
+                         </div>
+                         <div class="legend-item">
+                             <div class="legend-color" style="background: #F44336;"></div>
+                             <span>Alta densidad</span>
+                         </div>
+                     </div>
+                 </div>
+             </div>
+
+        <div id="reclamos" class="section">
+            <div class="table-container">
+                <div class="table-header">
+                    <h2>Lista de Reclamos</h2>
+                    <div class="search-box">
+                        <input type="text" id="searchInputReclamos" placeholder="Buscar por número, DNI o nombre...">
+                        <select id="filterStatusReclamos">
+                            <option value="">Todos los estados</option>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="en_proceso">En Proceso</option>
+                            <option value="resuelto">Resuelto</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="tableContentReclamos">
+                    <div class="loading">Cargando reclamos...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="audiencias" class="section">
+            <div class="table-container">
+                <div class="table-header">
+                    <h2>Lista de Audiencias Públicas</h2>
+                    <div class="search-box">
+                        <input type="text" id="searchInputAudiencias" placeholder="Buscar por DNI, nombre o tema...">
+                        <select id="filterTipoAudiencias">
+                            <option value="">Todos los tipos</option>
+                            <option value="particular">Particular</option>
+                            <option value="organizacion">Organización</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="tableContentAudiencias">
+                    <div class="loading">Cargando audiencias...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalDetalle" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Detalle del Reclamo</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalDetalleBody">
+            </div>
+        </div>
+    </div>
+
+    <div id="modalDetalleAudiencia" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Detalle de la Audiencia</h3>
+                <button class="close-btn" onclick="closeModalAudiencia()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalDetalleAudienciaBody">
+            </div>
+        </div>
+    </div>
+
+    <div id="modalResponder" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Responder Reclamo</h3>
+                <button class="close-btn" onclick="closeModalResponder()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-row">
+                    <label>Respuesta</label>
+                    <textarea id="respuestaText" placeholder="Escriba la respuesta al reclamo..."></textarea>
+                </div>
+                <div class="detail-row">
+                    <label>Estado</label>
+                    <select id="nuevoEstado" style="width: 100%; padding: 10px; background: #363636; border: 1px solid #404040; border-radius: 4px; color: #e0e0e0;">
+                        <option value="en_proceso">En Proceso</option>
+                        <option value="resuelto">Resuelto</option>
+                    </select>
+                </div>
+                <div class="detail-row">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="enviarCorreo" checked>
+                        <span>Enviar notificación por correo al cliente</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="enviarRespuesta()">Enviar Respuesta</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalConfirmacionCorreo" class="modal-confirmacion">
+        <div class="modal-confirmacion-content">
+            <h3>✅ Notificación enviada</h3>
+            <p>Se ha enviado una notificación por correo electrónico al cliente informando sobre el cambio de estado de su reclamo.</p>
+            <div class="modal-confirmacion-footer">
+                <button class="btn btn-primary" onclick="cerrarModalConfirmacion()">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
