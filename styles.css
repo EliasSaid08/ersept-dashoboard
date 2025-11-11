@@ -321,7 +321,6 @@ body {
     cursor: pointer;
 }
 
-/* Tablas responsivas */
 .table-wrapper {
     width: 100%;
     overflow-x: auto;
@@ -684,7 +683,6 @@ textarea:focus {
     accent-color: #6db3f2;
 }
 
-/* Scrollbar personalizada para tablas */
 .table-wrapper::-webkit-scrollbar {
     height: 12px;
 }
@@ -704,13 +702,11 @@ textarea:focus {
     background: #6db3f2;
 }
 
-/* Para Firefox */
 .table-wrapper {
     scrollbar-width: thin;
     scrollbar-color: #363636 #1a1a1a;
 }
 
-/* Media Queries para responsividad */
 @media (max-width: 1200px) {
     .main-content {
         margin-left: 200px;
@@ -841,15 +837,9 @@ textarea:focus {
     }
 }
 
-/* Estilos para pantallas muy pequeñas - Vista de tarjeta */
 @media (max-width: 600px) {
     .table-wrapper {
         overflow-x: auto;
-    }
-    
-    /* Opcional: Vista de tarjeta para móviles muy pequeños */
-    .mobile-card-view {
-        display: block;
     }
     
     .mobile-card-view .table-wrapper {
